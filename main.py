@@ -1,22 +1,38 @@
-"""One-line newspaper headline from crypto's last day.
+"""Newspaper headline from crypto's last day (one line, <=200 chars).
 
-Writes a single headline to $MAKEFUN_OUTPUT_DIR/entry.txt.
+The entry text lives in _headline(); main() validates the contract and
+writes exactly one line to $MAKEFUN_OUTPUT_DIR/entry.txt.
 """
 
 import os
 
-HEADLINE = "BITCOIN DIES; MILLIONS DISCOVER THEY OWNED A VERY EXPENSIVE SCREENSHOT"
+_MAX_CHARS = 200
+
+
+def _headline():
+    # Newspaper style: subject up front, punch in the second clause.
+    subject = "BITCOIN DIES"
+    punch = "MILLIONS DISCOVER THEY OWNED A VERY EXPENSIVE SCREENSHOT"
+    return subject + "; " + punch
+
+
+def _checked_line():
+    line = _headline()
+    if not (1 <= len(line) <= _MAX_CHARS):
+        raise ValueError("headline must be 1-200 chars, got %d" % len(line))
+    if "\n" in line or "\r" in line:
+        raise ValueError("headline must be a single line")
+    return line
 
 
 def main():
-    # Contract: one line, 1-200 UTF-8 characters.
-    assert 1 <= len(HEADLINE) <= 200, f"headline is {len(HEADLINE)} chars"
-    assert "\n" not in HEADLINE, "headline must be a single line"
+    line = _checked_line()
     out_dir = os.environ["MAKEFUN_OUTPUT_DIR"]
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8",
-              newline="\n") as f:
-        f.write(HEADLINE + "\n")
+    path = os.path.join(out_dir, "entry.txt")
+    # One trailing newline: the scorer counts 1-200 chars of text.
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(line + "\n")
 
 
 if __name__ == "__main__":
